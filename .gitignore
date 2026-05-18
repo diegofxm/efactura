@@ -1,0 +1,41 @@
+# Binarios compilados
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+
+# Archivos de salida de Go
+/bin
+/data
+/dist
+/main
+/*.out
+
+# Dependencias (si usas Go modules)
+/vendor
+
+# Archivos de cobertura de pruebas
+*.out
+*.cov
+*.coverprofile
+
+# Archivos de debug y profiling
+*.prof
+*.pprof
+
+# Configuración local
+.env
+*.local
+
+# Archivos de editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Archivos del sistema operativo
+Thumbs.db

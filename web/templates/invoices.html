@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            color: #333;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: #111827;
+            margin-bottom: 8px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            margin-bottom: 32px;
+            font-size: 15px;
+            font-weight: 400;
+        }
+
+        .header a {
+            color: #333;
+            text-decoration: none;
+            opacity: 0.9;
+            margin: 0 10px;
+        }
+        .header a:hover {
+            opacity: 1;
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            margin-bottom: 20px;
+        }
+        .filter-toggle {
+            margin-bottom: 20px;
+        }
+        .btn-toggle {
+            background: transparent;
+            color: #4f46e5;
+            padding: 0;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-toggle:hover {
+            color: #4338ca;
+        }
+        .toggle-icon {
+            width: 16px;
+            height: 16px;
+            border: 2px solid currentColor;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .toggle-icon::after {
+            content: '+';
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1;
+        }
+        .toggle-icon.open::after {
+            content: '−';
+        }
+        .filters {
+            margin-bottom: 24px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .filters.show {
+            max-height: 200px;
+        }
+        .filter-inputs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-top: 16px;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .filter-group label {
+            color: #6b7280;
+            font-size: 12px;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        .filter-group input {
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .filter-group input:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+        .btn {
+            padding: 9px 20px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 13px;
+        }
+        .btn-primary {
+            background: #4f46e5;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #4338ca;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+        .btn-secondary {
+            background: white;
+            color: #6b7280;
+            border: 1px solid #d1d5db;
+        }
+        .btn-secondary:hover {
+            background: #f3f4f6;
+            border-color: #9ca3af;
+        }
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #059669;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 24px;
+            font-size: 13px;
+        }
+        th {
+            background: #f8f9fa;
+            color: #495057;
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        th.amount-header {
+            text-align: center;
+        }
+
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: middle;
+        }
+        tr:hover {
+            background: #f8f9ff;
+        }
+        .amount {
+            font-weight: 600;
+            text-align: right;
+            font-family: 'SF Mono', Monaco, 'Courier New', monospace;
+            font-size: 12px;
+        }
+
+        .party-info {
+            line-height: 1.4;
+        }
+
+        .party-name {
+            font-weight: 600;
+            color: #111827;
+            font-size: 13px;
+            display: block;
+        }
+
+        .party-id {
+            color: #6b7280;
+            font-size: 12px;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .invoice-number {
+            font-weight: 600;
+            color: #4f46e5;
+            font-size: 13px;
+        }
+
+        .positive-amount {
+            color: #059669;
+        }
+
+        .negative-amount {
+            color: #dc2626;
+        }
+
+        .neutral-amount {
+            color: #6b7280;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 32px;
+            align-items: center;
+        }
+
+        .pagination button {
+            padding: 8px 16px;
+            border: 1px solid #d1d5db;
+            background: white;
+            color: #374151;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: #f3f4f6;
+            border-color: #9ca3af;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .pagination button.active {
+            background: #4f46e5;
+            color: white;
+            border-color: #4f46e5;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .no-data {
+            text-align: center;
+            padding: 48px;
+            color: #9ca3af;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Listado de Facturas</h1>
+            <p><a href="/">← Volver al inicio</a> | <a href="/upload">Subir facturas</a></p>
+        </div>
+
+        <div class="card">
+            <div class="filter-toggle">
+                <button class="btn-toggle" onclick="toggleFilters()">
+                    <span class="toggle-icon" id="filterIcon"></span>
+                    <span id="filterText">Filtros de búsqueda</span>
+                </button>
+            </div>
+            
+            <div class="filters" id="filtersContainer">
+                <div class="filter-inputs">
+                    <div class="filter-group">
+                        <label>NIT Proveedor</label>
+                        <input type="text" id="supplierNIT" placeholder="Ej: 900123456">
+                    </div>
+                    <div class="filter-group">
+                        <label>NIT/Cédula Cliente</label>
+                        <input type="text" id="customerNIT" placeholder="Ej: 800654321">
+                    </div>
+                    <div class="filter-group">
+                        <label>Fecha Desde</label>
+                        <input type="date" id="dateFrom">
+                    </div>
+                    <div class="filter-group">
+                        <label>Fecha Hasta</label>
+                        <input type="date" id="dateTo">
+                    </div>
+                </div>
+                <div class="filter-actions">
+                    <button class="btn btn-primary" onclick="applyFilters()">Buscar</button>
+                    <button class="btn btn-secondary" onclick="clearFilters()">Limpiar</button>
+                    <button class="btn btn-success" onclick="exportToExcel()">📥 Exportar Excel</button>
+                </div>
+            </div>
+
+            <div id="loadingContainer" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Cargando facturas...</p>
+            </div>
+
+            <div id="tableContainer" class="table-container">
+                <table id="invoicesTable">
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Fecha</th>
+                            <th>Proveedor</th>
+                            <th>Cliente</th>
+                            <th class="amount-header">Base</th>
+                            <th class="amount-header">IVA</th>
+                            <th class="amount-header">Retención</th>
+                            <th class="amount-header">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoicesBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        let totalPages = 1;
+        const limit = 20;
+
+        async function loadInvoices() {
+            const loadingContainer = document.getElementById('loadingContainer');
+            const tableContainer = document.getElementById('tableContainer');
+            
+            loadingContainer.style.display = 'block';
+            tableContainer.style.display = 'none';
+
+            const params = new URLSearchParams({
+                page: currentPage,
+                limit: limit,
+                supplier_nit: document.getElementById('supplierNIT').value,
+                customer_nit: document.getElementById('customerNIT').value,
+                date_from: document.getElementById('dateFrom').value,
+                date_to: document.getElementById('dateTo').value
+            });
+
+            try {
+                const response = await fetch(`/api/invoices?${params}`);
+                const data = await response.json();
+
+                displayInvoices(data.invoices || []);
+                totalPages = data.total_pages || 1;
+                updatePagination();
+            } catch (error) {
+                console.error('Error al cargar facturas:', error);
+                document.getElementById('invoicesBody').innerHTML = `
+                    <tr><td colspan="8" class="no-data">Error al cargar facturas</td></tr>
+                `;
+            } finally {
+                loadingContainer.style.display = 'none';
+                tableContainer.style.display = 'block';
+            }
+        }
+
+        function displayInvoices(invoices) {
+            const tbody = document.getElementById('invoicesBody');
+            
+            if (invoices.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="no-data">No se encontraron facturas</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = invoices.map(inv => `
+                <tr>
+                    <td><span class="invoice-number">${inv.invoice_number}</span></td>
+                    <td style="color: #6b7280; font-size: 12px;">${new Date(inv.issue_date).toLocaleDateString('es-CO', {year: 'numeric', month: '2-digit', day: '2-digit'})}</td>
+                    <td>
+                        <div class="party-info">
+                            <span class="party-name">${inv.supplier_name}</span>
+                            <span class="party-id">${inv.supplier_nit}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="party-info">
+                            <span class="party-name">${inv.customer_name}</span>
+                            <span class="party-id">${inv.customer_nit}</span>
+                        </div>
+                    </td>
+                    <td class="amount neutral-amount">$${(inv.base_amount || inv.taxable_amount || 0).toLocaleString('es-CO', {minimumFractionDigits: 0})}</td>
+                    <td class="amount" style="color: #f59e0b;">${(inv.iva_amount || 0) > 0 ? '$' + (inv.iva_amount || 0).toLocaleString('es-CO', {minimumFractionDigits: 0}) : '-'}</td>
+                    <td class="amount negative-amount">${(inv.retention_amount || 0) > 0 ? '$' + (inv.retention_amount || 0).toLocaleString('es-CO', {minimumFractionDigits: 0}) : '-'}</td>
+                    <td class="amount positive-amount" style="font-weight: 700;">$${(inv.total_amount || 0).toLocaleString('es-CO', {minimumFractionDigits: 0})}</td>
+                </tr>
+            `).join('');
+        }
+
+        function updatePagination() {
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = `
+                <button onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>
+                    ← Anterior
+                </button>
+                <span>Página ${currentPage} de ${totalPages}</span>
+                <button onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>
+                    Siguiente →
+                </button>
+            `;
+        }
+
+        function goToPage(page) {
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            loadInvoices();
+        }
+
+        function applyFilters() {
+            currentPage = 1;
+            loadInvoices();
+        }
+
+        function clearFilters() {
+            document.getElementById('supplierNIT').value = '';
+            document.getElementById('customerNIT').value = '';
+            document.getElementById('dateFrom').value = '';
+            document.getElementById('dateTo').value = '';
+            currentFilters = {};
+            currentPage = 1;
+            loadInvoices();
+        }
+
+        function exportToExcel() {
+            const params = new URLSearchParams();
+            
+            if (document.getElementById('supplierNIT').value) {
+                params.append('supplier_nit', document.getElementById('supplierNIT').value);
+            }
+            if (document.getElementById('customerNIT').value) {
+                params.append('customer_nit', document.getElementById('customerNIT').value);
+            }
+            if (document.getElementById('dateFrom').value) {
+                params.append('start_date', document.getElementById('dateFrom').value);
+            }
+            if (document.getElementById('dateTo').value) {
+                params.append('end_date', document.getElementById('dateTo').value);
+            }
+            
+            const url = `/api/invoices/export/excel?${params.toString()}`;
+            window.location.href = url;
+        }
+
+        function toggleFilters() {
+            const container = document.getElementById('filtersContainer');
+            const icon = document.getElementById('filterIcon');
+            
+            if (container.classList.contains('show')) {
+                container.classList.remove('show');
+                icon.classList.remove('open');
+            } else {
+                container.classList.add('show');
+                icon.classList.add('open');
+            }
+        }
+
+        loadInvoices();
+    </script>
+</body>
+</html>
