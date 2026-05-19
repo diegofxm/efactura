@@ -28,7 +28,7 @@ func NewHandler(db *sql.DB) *Handler {
 
 func (h *Handler) Index(c *fiber.Ctx) error {
 	return c.Render("index", fiber.Map{
-		"Title": "Sistema de Facturación Electrónica",
+		"Title": "Control Facturación Electrónica",
 	})
 }
 
