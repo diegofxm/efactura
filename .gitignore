@@ -13,7 +13,7 @@
 /main
 /*.out
 /katia
-/efactura
+#/efactura
 # Dependencias (si usas Go modules)
 /vendor
 

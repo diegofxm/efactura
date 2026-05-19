@@ -15,9 +15,17 @@ A modern web-based system for managing Colombian electronic invoices (DIAN UBL 2
 
 ### For End Users (Compiled Version)
 
+**Windows:**
 1. Extract the `efactura.zip` file
 2. Double-click `start.bat` to launch the application
-3. Your browser will automatically open to `http://localhost:3000`
+3. Your browser will automatically open to `http://127.0.0.1:3000`
+
+**Linux/Mac:**
+1. Extract the `efactura.zip` file
+2. Open terminal in the extracted folder
+3. Run: `chmod +x start.sh && chmod +x core/efactura`
+4. Run: `./start.sh`
+5. Your browser will automatically open to `http://127.0.0.1:3000`
 
 ### For Developers
 
@@ -29,4 +37,22 @@ A modern web-based system for managing Colombian electronic invoices (DIAN UBL 2
 git clone https://github.com/diegofxm/efactura
 cd efactura
 go mod tidy
-go run cmd/server/main.go
+go run ./cmd/server
+```
+
+**Build for Production:**
+```bash
+# Windows
+go build -o efactura.exe ./cmd/server
+
+# Linux
+GOOS=linux GOARCH=amd64 go build -o efactura ./cmd/server
+
+# Mac (Intel)
+GOOS=darwin GOARCH=amd64 go build -o efactura ./cmd/server
+
+# Mac (Apple Silicon M1/M2)
+GOOS=darwin GOARCH=arm64 go build -o efactura ./cmd/server
+```
+
+**Note:** Templates are embedded in the binary, no external files needed for distribution.

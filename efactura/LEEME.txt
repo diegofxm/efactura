@@ -1,0 +1,25 @@
+========================================
+  E-Factura - Gestor de Facturas Electrónicas
+========================================
+
+INSTRUCCIONES DE USO:
+
+Windows:
+  1. Haga doble clic en "start.bat"
+  2. El navegador se abrirá automáticamente
+  3. ¡Listo! Ya puede usar el sistema
+
+Linux/Mac:
+  1. Abra la terminal en esta carpeta
+  2. Ejecute: chmod +x start.sh && chmod +x core/efactura
+  3. Ejecute: ./start.sh
+  4. El navegador se abrirá automáticamente
+  5. ¡Listo! Ya puede usar el sistema
+
+NOTA: 
+- La primera vez creará automáticamente la carpeta "data" para la base de datos
+- El sistema se ejecuta en: http://127.0.0.1:3000
+- Para cerrar el servidor, presione Ctrl+C en la ventana de comandos
+
+SOPORTE:
+Si tiene problemas, visite: https://github.com/diegofxm/efactura
