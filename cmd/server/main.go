@@ -1,7 +1,9 @@
 package main
 
 import (
+	"io/fs"
 	"log"
+	"net/http"
 
 	"github.com/diegofxm/efactura/internal/config"
 	"github.com/diegofxm/efactura/internal/database"
@@ -20,7 +22,17 @@ func main() {
 		log.Fatalf("Error al inicializar la base de datos: %v", err)
 	}
 
-	engine := html.New("./web/templates", ".html")
+	// Intentar usar templates embebidos (binario compilado)
+	// Si no existen, usar archivos externos (go run en desarrollo)
+	var engine *html.Engine
+	templatesFS, err := fs.Sub(TemplatesFS, "web/templates")
+	if err == nil && templatesFS != nil {
+		// Templates embebidos (producción)
+		engine = html.NewFileSystem(http.FS(templatesFS), ".html")
+	} else {
+		// Templates externos (desarrollo con go run)
+		engine = html.New("./web/templates", ".html")
+	}
 
 	app := fiber.New(fiber.Config{
 		Views:     engine,

@@ -1,15 +1,32 @@
-# Mi Proyecto Go
+# E-Factura - Colombian Electronic Invoice Manager
 
-Un programa básico en Go
+A modern web-based system for managing Colombian electronic invoices (DIAN UBL 2.1 format). Upload, parse, and organize XML invoices with an intuitive interface and powerful filtering capabilities.
 
-## Requisitos previos
+## Features
 
-- Go 1.21 o superior ([descargar](https://go.dev/dl/))
+- **XML Parser**: Automatically extracts data from DIAN electronic invoices (Invoice and AttachedDocument formats)
+- **Multi-file Upload**: Support for individual XML files or ZIP archives
+- **Smart Filtering**: Search by supplier, customer, NIT, date range, and invoice number
+- **Excel Export**: Export filtered invoices with CUFE and totals summary
+- **Real-time Statistics**: Dashboard with invoice count, total amounts, and tax summaries
+- **Responsive Design**: Professional UI with Font Awesome icons, optimized for desktop and mobile
 
-## Instalación
+## Quick Start
 
+### For End Users (Compiled Version)
+
+1. Extract the `efactura.zip` file
+2. Double-click `start.bat` to launch the application
+3. Your browser will automatically open to `http://localhost:3000`
+
+### For Developers
+
+**Requirements:**
+- Go 1.21+ ([download](https://go.dev/dl/))
+
+**Installation:**
 ```bash
-git clone https://github.com/tuusuario/mi-proyecto-go
-cd mi-proyecto-go
-go mod init mi-proyecto-go  # si no existe
+git clone https://github.com/diegofxm/efactura
+cd efactura
 go mod tidy
+go run cmd/server/main.go
