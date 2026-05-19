@@ -77,29 +77,17 @@
             font-size: 14px;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
         }
         .btn-toggle:hover {
             color: #4338ca;
         }
-        .toggle-icon {
-            width: 16px;
-            height: 16px;
-            border: 2px solid currentColor;
-            border-radius: 3px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s;
-        }
-        .toggle-icon::after {
-            content: '+';
+        .btn-toggle i {
             font-size: 14px;
-            font-weight: 600;
-            line-height: 1;
+            transition: transform 0.2s;
         }
-        .toggle-icon.open::after {
-            content: '−';
+        .btn-toggle.open i {
+            transform: rotate(180deg);
         }
         .filters {
             margin-bottom: 24px;
@@ -116,6 +104,16 @@
             gap: 12px;
             margin-bottom: 16px;
             padding-top: 16px;
+        }
+        @media (max-width: 1024px) {
+            .filter-inputs {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 640px) {
+            .filter-inputs {
+                grid-template-columns: 1fr;
+            }
         }
         .filter-group {
             display: flex;
@@ -319,15 +317,15 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>📊 Listado de Facturas</h1>
-            <p><a href="/">← Volver al inicio</a> | <a href="/upload">Subir facturas</a></p>
+            <h1><i class="fas fa-file-invoice"></i> Listado de Facturas</h1>
+            <p><a href="/"><i class="fas fa-arrow-left"></i> Volver al inicio</a> | <a href="/upload">Subir facturas</a></p>
         </div>
 
         <div class="card">
             <div class="filter-toggle">
-                <button class="btn-toggle" onclick="toggleFilters()">
-                    <span class="toggle-icon" id="filterIcon"></span>
-                    <span id="filterText">Filtros de búsqueda</span>
+                <button class="btn-toggle" id="filterToggleBtn" onclick="toggleFilters()">
+                    <i class="fas fa-chevron-down" id="filterIcon"></i>
+                    <span>Filtros de búsqueda</span>
                 </button>
             </div>
             
@@ -353,7 +351,7 @@
                 <div class="filter-actions">
                     <button class="btn btn-primary" onclick="applyFilters()">Buscar</button>
                     <button class="btn btn-secondary" onclick="clearFilters()">Limpiar</button>
-                    <button class="btn btn-success" onclick="exportToExcel()">📥 Exportar Excel</button>
+                    <button class="btn btn-success" onclick="exportToExcel()"><i class="fas fa-file-excel"></i> Exportar Excel</button>
                 </div>
             </div>
 
@@ -512,14 +510,14 @@
 
         function toggleFilters() {
             const container = document.getElementById('filtersContainer');
-            const icon = document.getElementById('filterIcon');
+            const btn = document.getElementById('filterToggleBtn');
             
             if (container.classList.contains('show')) {
                 container.classList.remove('show');
-                icon.classList.remove('open');
+                btn.classList.remove('open');
             } else {
                 container.classList.add('show');
-                icon.classList.add('open');
+                btn.classList.add('open');
             }
         }
 

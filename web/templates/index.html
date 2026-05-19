@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{.Title}}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         * {
             margin: 0;
@@ -23,10 +24,16 @@
             background: white;
             border-radius: 12px;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-            padding: 48px;
-            max-width: 600px;
+            padding: 48px 32px;
+            max-width: 750px;
             width: 100%;
             text-align: center;
+        }
+        @media (max-width: 768px) {
+            .container {
+                padding: 32px 20px;
+                margin: 20px;
+            }
         }
         h1 {
             color: #111827;
@@ -75,18 +82,142 @@
         .icon {
             font-size: 4em;
             margin-bottom: 20px;
+            color: #4f46e5;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 32px 0;
+            width: 100%;
+            max-width: 700px;
+        }
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+                max-width: 400px;
+            }
+        }
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.2s;
+        }
+        .stat-card:hover {
+            box-shadow: 0 4px 16px rgba(79, 70, 229, 0.15);
+            transform: translateY(-2px);
+        }
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .stat-card:nth-child(1) .stat-icon {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .stat-card:nth-child(2) .stat-icon {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .stat-card:nth-child(3) .stat-icon {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .stat-card:nth-child(4) .stat-icon {
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+        .stat-content {
+            flex: 1;
+            min-width: 0;
+        }
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .stat-label {
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 500;
+            white-space: nowrap;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="icon">📄</div>
+        <div class="icon"><i class="fas fa-file-invoice-dollar"></i></div>
         <h1>Sistema de Facturación Electrónica</h1>
         <p>Gestiona y organiza tus facturas electrónicas de Colombia de manera eficiente. Sube archivos XML o ZIP y accede a toda tu información organizada.</p>
+        
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-file-alt"></i></div>
+                <div class="stat-content">
+                    <div class="stat-value" id="totalInvoices">-</div>
+                    <div class="stat-label">Facturas</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+                <div class="stat-content">
+                    <div class="stat-value" id="totalAmount">-</div>
+                    <div class="stat-label">Total Facturado</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-percentage"></i></div>
+                <div class="stat-content">
+                    <div class="stat-value" id="totalTaxes">-</div>
+                    <div class="stat-label">Total Impuestos</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-receipt"></i></div>
+                <div class="stat-content">
+                    <div class="stat-value" id="avgInvoice">-</div>
+                    <div class="stat-label">Promedio por Factura</div>
+                </div>
+            </div>
+        </div>
+
         <div class="buttons">
             <a href="/upload" class="btn btn-primary">Subir Facturas</a>
             <a href="/invoices" class="btn btn-secondary">Ver Facturas</a>
         </div>
     </div>
+
+    <script>
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const stats = await response.json();
+                
+                document.getElementById('totalInvoices').textContent = stats.total_invoices.toLocaleString('es-CO');
+                document.getElementById('totalAmount').textContent = '$' + stats.total_amount.toLocaleString('es-CO', {minimumFractionDigits: 0});
+                document.getElementById('totalTaxes').textContent = '$' + stats.total_taxes.toLocaleString('es-CO', {minimumFractionDigits: 0});
+                document.getElementById('avgInvoice').textContent = '$' + stats.avg_invoice.toLocaleString('es-CO', {minimumFractionDigits: 0});
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        loadStats();
+    </script>
 </body>
 </html>

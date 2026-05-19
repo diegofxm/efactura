@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{.Title}}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         * {
             margin: 0;
@@ -64,8 +65,13 @@
             transform: scale(1.01);
         }
         .upload-icon {
-            font-size: 3em;
-            margin-bottom: 16px;
+            font-size: 48px;
+            margin-bottom: 20px;
+            opacity: 0.4;
+            color: #4f46e5;
+        }
+        .upload-icon i {
+            font-size: 48px;
         }
         .upload-area p {
             color: #374151;
@@ -187,14 +193,14 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>📤 Subir Facturas</h1>
-            <p><a href="/">← Volver al inicio</a> | <a href="/invoices">Ver facturas</a></p>
+            <h1><i class="fas fa-cloud-upload-alt"></i> Subir Facturas</h1>
+            <p><a href="/"><i class="fas fa-arrow-left"></i> Volver al inicio</a> | <a href="/invoices">Ver facturas</a></p>
         </div>
 
         <div class="card">
             <form id="uploadForm">
                 <div class="upload-area" id="uploadArea">
-                    <div class="upload-icon">📁</div>
+                    <div class="upload-icon"><i class="fas fa-folder-open"></i></div>
                     <p>Arrastra archivos aquí o haz clic para seleccionar</p>
                     <small>Formatos soportados: XML, ZIP (máx. 50MB)</small>
                     <input type="file" id="fileInput" name="files" multiple accept=".xml,.zip">

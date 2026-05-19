@@ -41,6 +41,7 @@ func main() {
 	app.Get("/api/invoices", h.GetInvoices)
 	app.Get("/api/invoices/:id/xml", h.DownloadXML)
 	app.Get("/api/invoices/export/excel", h.ExportToExcel)
+	app.Get("/api/stats", h.GetStats)
 
 	log.Printf("Servidor iniciado en http://localhost:%s", cfg.Port)
 	if err := app.Listen(":" + cfg.Port); err != nil {

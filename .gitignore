@@ -12,6 +12,7 @@
 /dist
 /main
 /*.out
+/katia
 
 # Dependencias (si usas Go modules)
 /vendor

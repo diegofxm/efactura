@@ -27,6 +27,7 @@ type parserContext struct {
 	inMonetaryTotal   bool
 	inAllowanceCharge bool
 	isCharge          bool
+	inCountry         bool
 
 	currentLine models.InvoiceLine
 	currentTax  models.TaxDetail
@@ -124,10 +125,10 @@ func handleStartElement(ctx *parserContext, elem xml.StartElement) {
 	ctx.currentPath = append(ctx.currentPath, localName)
 	ctx.currentElement = localName
 
-	if strings.Contains(localName, "SupplierParty") || strings.Contains(localName, "SenderParty") {
+	if localName == "AccountingSupplierParty" {
 		ctx.inSupplier = true
 		ctx.inCustomer = false
-	} else if strings.Contains(localName, "CustomerParty") || strings.Contains(localName, "ReceiverParty") {
+	} else if localName == "AccountingCustomerParty" {
 		ctx.inCustomer = true
 		ctx.inSupplier = false
 	} else if strings.Contains(localName, "InvoiceLine") {
@@ -146,6 +147,8 @@ func handleStartElement(ctx *parserContext, elem xml.StartElement) {
 	} else if localName == "AllowanceCharge" {
 		ctx.inAllowanceCharge = true
 		ctx.isCharge = false
+	} else if localName == "Country" {
+		ctx.inCountry = true
 	}
 }
 
@@ -153,9 +156,9 @@ func handleEndElement(ctx *parserContext, elem xml.EndElement) {
 	if len(ctx.currentPath) > 0 {
 		localName := elem.Name.Local
 
-		if strings.Contains(localName, "SupplierParty") || strings.Contains(localName, "SenderParty") {
+		if localName == "AccountingSupplierParty" {
 			ctx.inSupplier = false
-		} else if strings.Contains(localName, "CustomerParty") || strings.Contains(localName, "ReceiverParty") {
+		} else if localName == "AccountingCustomerParty" {
 			ctx.inCustomer = false
 		} else if strings.Contains(localName, "InvoiceLine") {
 			if ctx.inLine && ctx.currentLine.ItemDescription != "" {
@@ -175,6 +178,8 @@ func handleEndElement(ctx *parserContext, elem xml.EndElement) {
 			ctx.inMonetaryTotal = false
 		} else if localName == "AllowanceCharge" {
 			ctx.inAllowanceCharge = false
+		} else if localName == "Country" {
+			ctx.inCountry = false
 		}
 
 		ctx.currentPath = ctx.currentPath[:len(ctx.currentPath)-1]
@@ -206,12 +211,18 @@ func handleCharData(ctx *parserContext, elem xml.CharData) {
 		}
 	case "DocumentCurrencyCode":
 		ctx.invoice.Currency = data
-	case "RegistrationName", "Name":
+	case "RegistrationName":
 		if ctx.inSupplier && ctx.invoice.SupplierName == "" {
 			ctx.invoice.SupplierName = data
 		} else if ctx.inCustomer && ctx.invoice.CustomerName == "" {
 			ctx.invoice.CustomerName = data
-		} else if ctx.inTaxSubtotal && ctx.currentTax.TaxName == "" {
+		}
+	case "Name":
+		if ctx.inCountry {
+			// Ignorar Name dentro de Country (ej: "Colombia")
+			return
+		}
+		if ctx.inTaxSubtotal && ctx.currentTax.TaxName == "" {
 			ctx.currentTax.TaxName = data
 		}
 	case "CompanyID":

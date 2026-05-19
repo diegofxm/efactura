@@ -14,6 +14,32 @@ func NewInvoiceRepository(db *sql.DB) *InvoiceRepository {
 	return &InvoiceRepository{db: db}
 }
 
+type Stats struct {
+	TotalInvoices int     `json:"total_invoices"`
+	TotalAmount   float64 `json:"total_amount"`
+	TotalTaxes    float64 `json:"total_taxes"`
+	AvgInvoice    float64 `json:"avg_invoice"`
+}
+
+func (r *InvoiceRepository) GetStats() (*Stats, error) {
+	var stats Stats
+
+	err := r.db.QueryRow(`
+		SELECT 
+			COUNT(*) as total_invoices,
+			COALESCE(SUM(total_amount), 0) as total_amount,
+			COALESCE(SUM(iva_amount + inc_amount + ica_amount), 0) as total_taxes,
+			COALESCE(AVG(total_amount), 0) as avg_invoice
+		FROM invoices
+	`).Scan(&stats.TotalInvoices, &stats.TotalAmount, &stats.TotalTaxes, &stats.AvgInvoice)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &stats, nil
+}
+
 func (r *InvoiceRepository) Create(invoice *models.Invoice, lines []models.InvoiceLine) error {
 	tx, err := r.db.Begin()
 	if err != nil {
