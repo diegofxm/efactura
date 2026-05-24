@@ -40,7 +40,7 @@ func (r *InvoiceRepository) GetStats() (*Stats, error) {
 	return &stats, nil
 }
 
-func (r *InvoiceRepository) Create(invoice *models.Invoice, lines []models.InvoiceLine) error {
+func (r *InvoiceRepository) Create(invoice *models.Invoice, lines []models.InvoiceLine, taxDetails []models.TaxDetail) error {
 	tx, err := r.db.Begin()
 	if err != nil {
 		return err
@@ -80,6 +80,20 @@ func (r *InvoiceRepository) Create(invoice *models.Invoice, lines []models.Invoi
 			) VALUES (?, ?, ?, ?, ?, ?, ?)
 		`, invoiceID, line.LineNumber, line.ItemDescription, line.Quantity,
 			line.UnitPrice, line.LineTotal, line.TaxAmount)
+
+		if err != nil {
+			return err
+		}
+	}
+
+	for _, tax := range taxDetails {
+		_, err := tx.Exec(`
+			INSERT INTO tax_details (
+				invoice_id, tax_type, tax_name, taxable_base,
+				tax_rate, tax_amount, per_unit_amount
+			) VALUES (?, ?, ?, ?, ?, ?, ?)
+		`, invoiceID, tax.TaxType, tax.TaxName, tax.TaxableBase,
+			tax.TaxRate, tax.TaxAmount, tax.PerUnitAmount)
 
 		if err != nil {
 			return err

@@ -83,6 +83,7 @@ func createTables(db *sql.DB) error {
 		taxable_base REAL DEFAULT 0,
 		tax_rate REAL DEFAULT 0,
 		tax_amount REAL DEFAULT 0,
+		per_unit_amount REAL DEFAULT 0,
 		FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE CASCADE
 	);
 

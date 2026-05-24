@@ -42,13 +42,14 @@ type Invoice struct {
 }
 
 type TaxDetail struct {
-	ID          int     `json:"id"`
-	InvoiceID   int     `json:"invoice_id"`
-	TaxType     string  `json:"tax_type"`
-	TaxName     string  `json:"tax_name"`
-	TaxableBase float64 `json:"taxable_base"`
-	TaxRate     float64 `json:"tax_rate"`
-	TaxAmount   float64 `json:"tax_amount"`
+	ID            int     `json:"id"`
+	InvoiceID     int     `json:"invoice_id"`
+	TaxType       string  `json:"tax_type"`
+	TaxName       string  `json:"tax_name"`
+	TaxableBase   float64 `json:"taxable_base"`
+	TaxRate       float64 `json:"tax_rate"`
+	TaxAmount     float64 `json:"tax_amount"`
+	PerUnitAmount float64 `json:"per_unit_amount"`
 }
 
 type InvoiceLine struct {

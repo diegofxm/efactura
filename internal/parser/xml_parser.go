@@ -37,7 +37,7 @@ type parserContext struct {
 	taxTotalRate float64
 }
 
-func ParseXML(xmlContent []byte) (*models.Invoice, []models.InvoiceLine, error) {
+func ParseXML(xmlContent []byte) (*models.Invoice, []models.InvoiceLine, []models.TaxDetail, error) {
 	xmlStr := string(xmlContent)
 
 	// Si es AttachedDocument, extraer la factura embebida
@@ -45,10 +45,10 @@ func ParseXML(xmlContent []byte) (*models.Invoice, []models.InvoiceLine, error) 
 		embeddedInvoice := extractEmbeddedInvoice(xmlStr)
 		if embeddedInvoice != "" {
 			// Parsear la factura embebida
-			invoice, lines, err := parseInvoiceXML([]byte(embeddedInvoice))
+			invoice, lines, taxDetails, err := parseInvoiceXML([]byte(embeddedInvoice))
 			if err == nil && invoice.TotalAmount > 0 {
 				invoice.XMLContent = xmlStr
-				return invoice, lines, nil
+				return invoice, lines, taxDetails, nil
 			}
 		}
 	}
@@ -86,7 +86,7 @@ func extractEmbeddedInvoice(xmlStr string) string {
 	return embedded[invoiceStart : invoiceStart+invoiceEnd+10]
 }
 
-func parseInvoiceXML(xmlContent []byte) (*models.Invoice, []models.InvoiceLine, error) {
+func parseInvoiceXML(xmlContent []byte) (*models.Invoice, []models.InvoiceLine, []models.TaxDetail, error) {
 	decoder := xml.NewDecoder(strings.NewReader(string(xmlContent)))
 
 	ctx := &parserContext{
@@ -102,7 +102,7 @@ func parseInvoiceXML(xmlContent []byte) (*models.Invoice, []models.InvoiceLine, 
 			break
 		}
 		if err != nil {
-			return nil, nil, fmt.Errorf("error parsing XML: %w", err)
+			return nil, nil, nil, fmt.Errorf("error parsing XML: %w", err)
 		}
 
 		switch elem := token.(type) {
@@ -117,7 +117,7 @@ func parseInvoiceXML(xmlContent []byte) (*models.Invoice, []models.InvoiceLine, 
 
 	finalizeInvoice(ctx)
 
-	return &ctx.invoice, ctx.lines, nil
+	return &ctx.invoice, ctx.lines, ctx.taxDetails, nil
 }
 
 func handleStartElement(ctx *parserContext, elem xml.StartElement) {
@@ -168,8 +168,8 @@ func handleEndElement(ctx *parserContext, elem xml.EndElement) {
 		} else if localName == "TaxTotal" {
 			ctx.inTaxTotal = false
 		} else if localName == "TaxSubtotal" {
-			// Guardar cada TaxSubtotal cuando termina
-			if ctx.inTaxSubtotal && !ctx.inLine && ctx.currentTax.TaxAmount > 0 {
+			// Guardar cada TaxSubtotal cuando termina (tanto de factura como de líneas)
+			if ctx.inTaxSubtotal && ctx.currentTax.TaxAmount > 0 {
 				ctx.taxDetails = append(ctx.taxDetails, ctx.currentTax)
 				ctx.currentTax = models.TaxDetail{} // Reset para el siguiente
 			}
@@ -282,6 +282,11 @@ func handleCharData(ctx *parserContext, elem xml.CharData) {
 			ctx.taxTotalRate = ctx.currentTax.TaxRate
 		}
 
+	case "PerUnitAmount":
+		if ctx.inTaxSubtotal {
+			ctx.currentTax.PerUnitAmount = parseFloat(data)
+		}
+
 	case "Description":
 		if ctx.inLine && ctx.currentLine.ItemDescription == "" {
 			ctx.currentLine.ItemDescription = data
@@ -345,9 +350,12 @@ func finalizeInvoice(ctx *parserContext) {
 		// Impuestos (01-04)
 		if strings.Contains(taxType, "01") || strings.Contains(taxName, "IVA") {
 			ctx.invoice.IVAAmount += tax.TaxAmount
+		} else if strings.Contains(taxType, "02") || strings.Contains(taxName, "IC") || strings.Contains(taxName, "CONSUMO") {
+			// IC (Impuesto al Consumo) - código 02
+			ctx.invoice.INCAmount += tax.TaxAmount
 		} else if strings.Contains(taxType, "03") || strings.Contains(taxName, "ICA") {
 			ctx.invoice.ICAAmount += tax.TaxAmount
-		} else if strings.Contains(taxType, "04") || strings.Contains(taxName, "INC") || strings.Contains(taxName, "CONSUMO") {
+		} else if strings.Contains(taxType, "04") || strings.Contains(taxName, "INC") {
 			ctx.invoice.INCAmount += tax.TaxAmount
 		}
 

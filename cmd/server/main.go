@@ -23,10 +23,10 @@ func main() {
 	}
 
 	// Intentar usar templates embebidos (binario compilado)
-	// Si no existen, usar archivos externos (go run en desarrollo)
+	// Si no existen, usar archivos externos (go run)
 	var engine *html.Engine
 	templatesFS, err := fs.Sub(TemplatesFS, "web/templates")
-	if err == nil && templatesFS != nil {
+	if err == nil {
 		// Templates embebidos (producción)
 		engine = html.NewFileSystem(http.FS(templatesFS), ".html")
 	} else {

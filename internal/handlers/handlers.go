@@ -104,7 +104,7 @@ func (h *Handler) processXMLFile(file *multipart.FileHeader) map[string]interfac
 		}
 	}
 
-	invoice, lines, err := parser.ParseXML(content)
+	invoice, lines, taxDetails, err := parser.ParseXML(content)
 	if err != nil {
 		return map[string]interface{}{
 			"filename": file.Filename,
@@ -132,7 +132,7 @@ func (h *Handler) processXMLFile(file *multipart.FileHeader) map[string]interfac
 
 	invoice.OriginalFilename = file.Filename
 
-	if err := h.repo.Create(invoice, lines); err != nil {
+	if err := h.repo.Create(invoice, lines, taxDetails); err != nil {
 		return map[string]interface{}{
 			"filename": file.Filename,
 			"success":  false,
@@ -206,7 +206,7 @@ func (h *Handler) processZIPFile(file *multipart.FileHeader) []map[string]interf
 			continue
 		}
 
-		invoice, lines, err := parser.ParseXML(xmlContent)
+		invoice, lines, taxDetails, err := parser.ParseXML(xmlContent)
 		if err != nil {
 			results = append(results, map[string]interface{}{
 				"filename": zipFile.Name,
@@ -228,7 +228,7 @@ func (h *Handler) processZIPFile(file *multipart.FileHeader) []map[string]interf
 
 		invoice.OriginalFilename = zipFile.Name
 
-		if err := h.repo.Create(invoice, lines); err != nil {
+		if err := h.repo.Create(invoice, lines, taxDetails); err != nil {
 			results = append(results, map[string]interface{}{
 				"filename": zipFile.Name,
 				"success":  false,

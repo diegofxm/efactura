@@ -370,6 +370,7 @@
                             <th>Cliente</th>
                             <th class="amount-header">Base</th>
                             <th class="amount-header">IVA</th>
+                            <th class="amount-header">INC</th>
                             <th class="amount-header">Retención</th>
                             <th class="amount-header">Total</th>
                         </tr>
@@ -414,7 +415,7 @@
             } catch (error) {
                 console.error('Error al cargar facturas:', error);
                 document.getElementById('invoicesBody').innerHTML = `
-                    <tr><td colspan="8" class="no-data">Error al cargar facturas</td></tr>
+                    <tr><td colspan="9" class="no-data">Error al cargar facturas</td></tr>
                 `;
             } finally {
                 loadingContainer.style.display = 'none';
@@ -426,7 +427,7 @@
             const tbody = document.getElementById('invoicesBody');
             
             if (invoices.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="8" class="no-data">No se encontraron facturas</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="9" class="no-data">No se encontraron facturas</td></tr>';
                 return;
             }
 
@@ -448,6 +449,7 @@
                     </td>
                     <td class="amount neutral-amount">$${(inv.base_amount || inv.taxable_amount || 0).toLocaleString('es-CO', {minimumFractionDigits: 0})}</td>
                     <td class="amount" style="color: #f59e0b;">${(inv.iva_amount || 0) > 0 ? '$' + (inv.iva_amount || 0).toLocaleString('es-CO', {minimumFractionDigits: 0}) : '-'}</td>
+                    <td class="amount" style="color: #8b5cf6;">${(inv.inc_amount || 0) > 0 ? '$' + (inv.inc_amount || 0).toLocaleString('es-CO', {minimumFractionDigits: 0}) : '-'}</td>
                     <td class="amount negative-amount">${(inv.retention_amount || 0) > 0 ? '$' + (inv.retention_amount || 0).toLocaleString('es-CO', {minimumFractionDigits: 0}) : '-'}</td>
                     <td class="amount positive-amount" style="font-weight: 700;">$${(inv.total_amount || 0).toLocaleString('es-CO', {minimumFractionDigits: 0})}</td>
                 </tr>
